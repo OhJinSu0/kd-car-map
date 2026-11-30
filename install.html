@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>경동 차량 위치 · 앱 설치</title>
+<!-- 단톡방에 배포할 때만 쓰는 설치 전용 주소 (평소 앱 주소는 ./ 그대로) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="경동 차량">
+<style>
+  :root { --red: #d6262d; --ink: #1a1a1a; --muted: #666; --line: #e3e5e0; --bg: #f4f5f1; --blue: #1a73e8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: system-ui, -apple-system, "Malgun Gothic", sans-serif; word-break: keep-all; padding: 28px 18px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .wrap { max-width: 440px; margin: 0 auto; }
+  .logo { display: block; width: min(62vw, 240px); height: auto; margin: 6px auto 10px; mix-blend-mode: multiply; /* 로고의 흰 바탕이 배경색에 묻히게 */ }
+  h1 { margin: 0 0 6px; font-size: 22px; text-align: center; letter-spacing: -.5px; }
+  .sub { margin: 0 0 22px; text-align: center; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .card { background: #fff; border-radius: 18px; padding: 18px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 14px; }
+  .big { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; border: 0; border-radius: 16px; padding: 18px 12px; font-size: 19px; font-weight: 800; color: #fff; background: var(--red); box-shadow: 0 4px 12px rgba(214,38,45,.3); font-family: inherit; cursor: pointer; }
+  .big:active { transform: translateY(1px); }
+  .big svg { width: 24px; height: 24px; flex: none; }
+  .note { margin: 10px 2px 0; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.5; }
+  .hide { display: none !important; }
+  h2 { margin: 0 0 10px; font-size: 17px; letter-spacing: -.3px; }
+  ol { margin: 0; padding-left: 0; list-style: none; counter-reset: s; }
+  ol li { counter-increment: s; position: relative; padding: 0 0 12px 36px; font-size: 15px; line-height: 1.5; }
+  ol li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #f6c21c; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  ol li:last-child { padding-bottom: 0; }
+  b.em { color: var(--red); }
+  .warn { background: #fff1ef; color: var(--red); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.45; margin-top: 12px; }
+  .done { text-align: center; }
+  .done .ok { width: 54px; height: 54px; border-radius: 50%; background: #188038; color: #fff; font-size: 30px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+  .done p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+  .plain { display: block; text-align: center; margin: 18px 0 0; color: var(--muted); font-size: 14px; }
+  .ic { display: inline-flex; vertical-align: -5px; width: 22px; height: 22px; align-items: center; justify-content: center; border: 1.5px solid #888; border-radius: 6px; }
+  .ic svg { width: 15px; height: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="splash-logo.png" alt="C&amp;T Car-Talk Motors">
+  <h1>경동 차량 위치 앱 설치</h1>
+  <p class="sub">한 번만 설치하면 홈 화면 아이콘으로<br>현황표를 바로 열 수 있어요.</p>
+
+  <!-- 카카오톡 안에서 열렸을 때 (보통은 바로 바깥 브라우저로 넘어가서 안 보임) -->
+  <div class="card hide" id="kakao">
+    <h2>카카오톡 밖에서 열어 주세요</h2>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.5">카카오톡 안에서는 설치가 안 돼요.</p>
+    <button class="big" id="kakaoGo" type="button">브라우저로 열기</button>
+    <p class="note">안 넘어가면 오른쪽 위 <b>⋮</b>(아이폰은 오른쪽 아래 <b>공유</b>) → <b>다른 브라우저로 열기</b>(아이폰은 <b>Safari로 열기</b>)</p>
+  </div>
+
+  <!-- 안드로이드: 설치 버튼 -->
+  <div class="card hide" id="android">
+    <button class="big" id="installBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+      휴대폰에 설치하기
+    </button>
+    <p class="note">누르면 나오는 창에서 <b>설치</b>를 눌러 주세요.</p>
+  </div>
+
+  <!-- 설치 창이 안 뜰 때: 브라우저별 직접 설치 방법 -->
+  <div class="card hide" id="manualSamsung">
+    <h2>이렇게 설치해 주세요 (삼성 인터넷)</h2>
+    <ol>
+      <li>주소창 오른쪽 <b class="em">설치 버튼</b>(동그라미 안에 아래 화살표) 누르기<br><span style="color:var(--muted);font-size:13.5px">안 보이면 화면을 한 번 아래로 내렸다 올려 보세요</span></li>
+      <li>나오는 창에서 <b class="em">설치</b> 누르기</li>
+      <li>홈 화면의 <b>경동 차량</b> 아이콘으로 열기</li>
+    </ol>
+  </div>
+  <div class="card hide" id="manualChrome">
+    <h2>이렇게 설치해 주세요 (크롬)</h2>
+    <ol>
+      <li>오른쪽 위 <b class="em">⋮</b> 누르기</li>
+      <li>메뉴를 아래로 내려 <b class="em">설치 및 바로가기 만들기</b> 누르기<br><span style="color:var(--muted);font-size:13.5px">'앱 설치'나 '홈 화면에 추가'로 보일 수도 있어요</span></li>
+      <li>나오는 창에서 <b class="em">설치</b> 누르기</li>
+      <li>홈 화면의 <b>경동 차량</b> 아이콘으로 열기</li>
+    </ol>
+    <div class="warn">⚠ 메뉴 맨 윗줄 <b>⬇</b>는 누르지 마세요. 설치가 아니라 페이지 저장(다운로드)이에요.</div>
+  </div>
+
+  <!-- 아이폰 -->
+  <div class="card hide" id="ios">
+    <h2>아이폰은 이렇게 설치해요</h2>
+    <ol>
+      <li>화면 아래(또는 주소창 옆) <b class="em">공유</b> 버튼
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span> 누르기</li>
+      <li>목록을 내려 <b class="em">홈 화면에 추가</b> 누르기</li>
+      <li>오른쪽 위 <b class="em">추가</b> 누르기</li>
+      <li>홈 화면의 <b>경동 차량</b> 아이콘으로 열기</li>
+    </ol>
+    <div class="warn hide" id="iosNotSafari">지금 브라우저에서 '홈 화면에 추가'가 안 보이면 <b>Safari</b>로 이 주소를 열어 주세요.</div>
+  </div>
+
+  <!-- 설치 끝 -->
+  <div class="card done hide" id="done">
+    <div class="ok">✓</div>
+    <h2 style="margin:0">설치됐어요!</h2>
+    <p>홈 화면의 <b>경동 차량</b> 아이콘으로 열어 주세요.<br>처음 한 번 <b>이름 정하기</b>에서 이름과 비밀번호를 적으면 돼요.</p>
+  </div>
+
+  <a class="plain" href="./">설치하지 않고 바로 보기 ›</a>
+</div>
+
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var show = function (id) { $(id).classList.remove('hide'); };
+  var hide = function (id) { $(id).classList.add('hide'); };
+
+  // 이미 설치한 앱(아이콘)으로 열었으면 바로 현황표로
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (standalone) { location.replace('./'); return; }
+
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var isSamsung = /SamsungBrowser/i.test(ua);
+  var isIOSSafari = isIOS && !/CriOS|FxiOS|EdgiOS|NAVER|Whale|DaumApps|Line\//i.test(ua);
+
+  if (isKakao) {
+    // 카카오톡 안 → 휴대폰 기본 브라우저로 넘김 (카카오톡이 지원하는 바깥 브라우저 열기 주소)
+    var openOut = function () { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
+    $('kakaoGo').addEventListener('click', openOut);
+    show('kakao');
+    openOut();
+    return;
+  }
+
+  if (isIOS) {
+    show('ios');
+    if (!isIOSSafari) show('iosNotSafari');
+    regSW();
+    return;
+  }
+
+  // 안드로이드(그 밖): 브라우저가 '설치 가능' 신호를 주면 버튼 한 번에 설치 창
+  var deferred = null;
+  show('android');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();          // 브라우저 자체 안내 띠 대신 우리 버튼으로
+    deferred = e;
+    hide('manualSamsung'); hide('manualChrome');
+  });
+  $('installBtn').addEventListener('click', function () {
+    if (deferred) {
+      var ev = deferred; deferred = null;
+      ev.prompt();
+      ev.userChoice.then(function (r) {
+        if (r && r.outcome === 'accepted') installed();
+      }).catch(function () {});
+    } else {
+      // 신호가 아직 없으면(처음 열자마자 등) 그 브라우저에서 직접 하는 방법 보여 주기
+      show(isSamsung ? 'manualSamsung' : 'manualChrome');
+      $(isSamsung ? 'manualSamsung' : 'manualChrome').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+  window.addEventListener('appinstalled', installed);
+  function installed() {
+    hide('android'); hide('manualSamsung'); hide('manualChrome');
+    show('done');
+  }
+  regSW();
+
+  function regSW() {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
