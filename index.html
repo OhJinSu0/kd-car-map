@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>경동 차량 위치</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="경동 차량">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html, body { margin: 0; height: 100%; background: #eceee9; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Malgun Gothic", sans-serif; color: #1a1a1a; }
+  #app { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; background: #eceee9; }
+  #wait { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 15px; background: #fff; color: #555; }
+  #wait img { width: min(70vw, 280px); height: auto; }
+  #wait.gone { display: none; }
+</style>
+</head>
+<body>
+<div id="wait" role="status"><img src="splash-logo.png" alt="C&amp;T Car-Talk Motors"><span>차량 위치 불러오는 중…</span></div>
+<iframe id="app" title="경동 전시장 차량 위치"
+  src="https://script.google.com/macros/s/AKfycbx7wcdzZLIn0f5pEUtzxFgjkJSvyO2GRD9WCG_JmNqBfVvXOG58R_AdpEqwZQFKlzz3uw/exec"></iframe>
+<script>
+  // 이 껍데기는 지금 쓰는 구글 주소를 그대로 띄우기만 함(차량 데이터·비밀번호는 구글 시트에 그대로)
+  var app = document.getElementById('app');
+  app.addEventListener('load', function () { document.getElementById('wait').className = 'gone'; });
+  // 새 버전이 배포되면 안쪽 화면이 'reload' 신호를 보냄 → 껍데기째 새로 고침
+  window.addEventListener('message', function (e) {
+    var host = '';
+    try { host = new URL(e.origin).hostname; } catch (err) { return; }
+    if (!/(^|\.)(google\.com|googleusercontent\.com)$/.test(host)) return;
+    if (e.data && e.data.kd === 'reload') location.reload();
+  });
+  // 앱을 다시 열었을 때(오래 백그라운드에 있다가) 화면이 멈춰 있지 않게 30분 넘으면 새로 고침
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000) location.reload();
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
